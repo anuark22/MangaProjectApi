@@ -10,6 +10,8 @@ namespace Services.Interfaces
         Response<Users> GetUsers(int? userId);
         Response<UsersDTO> Login(Models.UsersDTO model, bool recaptchaCheck = true, double hours = 8);
         Task<Response<UsersDTO>> GoogleAuthAsync(string idToken);
+        Response<UsersDTO> RefreshSession(string refreshToken);
+        void RevokeRefreshToken(int userId);
         Response<UserProfileDTO> GetUserProfile(int userId);
         Task<Response<Users>> UpdateProfile(UpdateProfileDTO model, int userId);
         Task<Response<Users>> UploadAvatarAsync(IFormFile file, int userId);

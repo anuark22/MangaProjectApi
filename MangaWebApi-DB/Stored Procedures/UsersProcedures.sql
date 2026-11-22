@@ -15,6 +15,8 @@ CREATE PROCEDURE [dbo].[UsersProcedures]
 	@AvatarUrl VARCHAR(500) = NULL,
 	@AuthProvider VARCHAR(30) = NULL,
 	@HasLocalPassword BIT = NULL,
+	@RefreshToken VARCHAR(255) = NULL,
+	@RefreshTokenExpiration DATETIME = NULL,
 	@Action INT
 AS
 BEGIN
@@ -272,6 +274,53 @@ BEGIN
 		UPDATE [dbo].[Users]
 		SET [AvatarUrl] = @AvatarUrl,
 			[UpdatedAt] = CURRENT_TIMESTAMP
+		WHERE [UserId] = @UserId;
+
+		SELECT 200 AS [Status];
+	END
+
+	-- =========================================================================
+	-- ACTION 9: SAVE REFRESH TOKEN
+	-- =========================================================================
+	IF @Action = 9
+	BEGIN
+		UPDATE [dbo].[Users]
+		SET [RefreshToken] = @RefreshToken,
+			[RefreshTokenExpiration] = @RefreshTokenExpiration
+		WHERE [UserId] = @UserId;
+
+		SELECT 200 AS [Status];
+	END
+
+	-- =========================================================================
+	-- ACTION 10: GET USER BY VALID REFRESH TOKEN
+	-- =========================================================================
+	IF @Action = 10
+	BEGIN
+		SELECT TOP 1
+			u.[UserId],
+			u.[Username],
+			u.[Email],
+			u.[RoleId],
+			u.[IsBlocked],
+			u.[ScanId],
+			u.[AvatarUrl],
+			u.[AuthProvider],
+			u.[HasLocalPassword]
+		FROM [dbo].[Users] u
+		WHERE u.[RefreshToken] = @RefreshToken
+		  AND u.[RefreshTokenExpiration] IS NOT NULL
+		  AND u.[RefreshTokenExpiration] >= GETUTCDATE();
+	END
+
+	-- =========================================================================
+	-- ACTION 11: REVOKE REFRESH TOKEN (Logout)
+	-- =========================================================================
+	IF @Action = 11
+	BEGIN
+		UPDATE [dbo].[Users]
+		SET [RefreshToken] = NULL,
+			[RefreshTokenExpiration] = NULL
 		WHERE [UserId] = @UserId;
 
 		SELECT 200 AS [Status];

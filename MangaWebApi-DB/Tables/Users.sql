@@ -16,5 +16,7 @@ CREATE TABLE [dbo].[Users]
     [AvatarUrl] VARCHAR(500) NULL,
     [AuthProvider] VARCHAR(30) NOT NULL DEFAULT 'LOCAL',
     [HasLocalPassword] BIT NOT NULL DEFAULT 1,
+    [RefreshToken] VARCHAR(255) NULL,
+    [RefreshTokenExpiration] DATETIME NULL,
     CONSTRAINT [FK_Users_Roles] FOREIGN KEY ([RoleId]) REFERENCES [Roles]([RoleId])
 )

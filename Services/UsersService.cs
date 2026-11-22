@@ -75,13 +75,80 @@ namespace Services
 
             u.ForEach(us =>
             {
-                us.Token = _jwtService.Generate(us);
+                us.Token = _jwtService.Generate(us, hours);
+                us.RefreshToken = IssueRefreshToken(us.UserId ?? 0);
                 us.Password = null;
             });
 
             response.Items = u;
             response.ParseResponse();
             return response;
+        }
+
+        private string? IssueRefreshToken(int userId)
+        {
+            if (userId <= 0) return null;
+            string refreshToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(48));
+            DateTime expiration = DateTime.UtcNow.AddDays(30);
+            _commonService.Query<DBClass>(
+                "UsersProcedures",
+                new
+                {
+                    Action = 9,
+                    UserId = userId,
+                    RefreshToken = refreshToken,
+                    RefreshTokenExpiration = expiration
+                },
+                CommandType.StoredProcedure
+            );
+            return refreshToken;
+        }
+
+        public Response<UsersDTO> RefreshSession(string refreshToken)
+        {
+            Response<UsersDTO> response = new();
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                response.ParseExecution(401, "Refresh token requerido.");
+                return response;
+            }
+
+            var users = _commonService.Query<UsersDTO>(
+                "UsersProcedures",
+                new { Action = 10, RefreshToken = refreshToken.Trim() },
+                CommandType.StoredProcedure
+            ).ToList();
+
+            if (users.Count == 0)
+            {
+                response.ParseExecution(401, "Sesión expirada. Inicia sesión nuevamente.");
+                return response;
+            }
+
+            var user = users.First();
+            if (user.IsBlocked == 1)
+            {
+                response.ParseExecution(403, "User Banned");
+                return response;
+            }
+
+            user.Token = _jwtService.Generate(user);
+            user.RefreshToken = IssueRefreshToken(user.UserId ?? 0);
+            user.Password = null;
+
+            response.Items = new List<UsersDTO> { user };
+            response.ParseResponse();
+            return response;
+        }
+
+        public void RevokeRefreshToken(int userId)
+        {
+            if (userId <= 0) return;
+            _commonService.Query<DBClass>(
+                "UsersProcedures",
+                new { Action = 11, UserId = userId },
+                CommandType.StoredProcedure
+            );
         }
 
         public async Task<Response<UsersDTO>> GoogleAuthAsync(string idToken)
@@ -219,6 +286,7 @@ namespace Services
             existing.ForEach(us =>
             {
                 us.Token = _jwtService.Generate(us);
+                us.RefreshToken = IssueRefreshToken(us.UserId ?? 0);
                 us.Password = null;
             });
 

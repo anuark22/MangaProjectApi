@@ -37,6 +37,7 @@ namespace Models
         public string? Password { get; set; }
         public int? RoleId { get; set; }
         public string? Token { get; set; }
+        public string? RefreshToken { get; set; }
         public int? IsBlocked { get; set; }
         public string? AvatarUrl { get; set; }
         public string? AuthProvider { get; set; }
@@ -170,5 +171,11 @@ namespace Models
         public string IdToken { get; set; } = string.Empty;
 
         public string? Honeypot { get; set; }
+    }
+
+    public class RefreshTokenRequestDTO
+    {
+        [Required(ErrorMessage = "El refresh token es obligatorio")]
+        public string RefreshToken { get; set; } = string.Empty;
     }
 }

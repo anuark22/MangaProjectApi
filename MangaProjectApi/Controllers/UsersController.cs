@@ -177,6 +177,30 @@ namespace MangaProjectApi.Controllers
             return ResponseHandler(response);
         }
 
+        [HttpPost]
+        [AllowAnonymous]
+        public IActionResult RefreshToken([FromBody] RefreshTokenRequestDTO model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            Response<UsersDTO> response = _usersService.RefreshSession(model.RefreshToken);
+            return ResponseHandler(response);
+        }
+
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("UserId");
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            {
+                _usersService.RevokeRefreshToken(userId);
+            }
+            return Ok(new { Status = 200 });
+        }
+
         [HttpGet]
         public IActionResult GetMyProfile()
         {
