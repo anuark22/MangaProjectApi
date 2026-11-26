@@ -137,13 +137,34 @@ namespace MangaProjectApi
                 ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
                                    Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
             });
+            var filesPath = Path.Combine(Directory.GetCurrentDirectory(), "Files");
+            if (!Directory.Exists(filesPath))
+            {
+                Directory.CreateDirectory(filesPath);
+            }
             app.UseStaticFiles(new StaticFileOptions()
             {
-
-                FileProvider = new PhysicalFileProvider(
-                            Path.Combine(Directory.GetCurrentDirectory(), @"Files")),
+                FileProvider = new PhysicalFileProvider(filesPath),
                 RequestPath = new PathString("/Files")
             });
+
+            var wwwrootPath = Path.Combine(env.ContentRootPath, "wwwroot");
+            if (Directory.Exists(wwwrootPath))
+            {
+                app.UseDefaultFiles();
+                app.UseStaticFiles();
+            }
+
+            // Permite que /api/... funcione en producción igual que con el proxy de Vite
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api", out var remaining))
+                {
+                    context.Request.Path = remaining.HasValue ? remaining : new PathString("/");
+                }
+                await next();
+            });
+
             app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
             app.UseHttpsRedirection();
             app.UseRouting();
@@ -180,6 +201,10 @@ namespace MangaProjectApi
                 endpoints.MapControllers();
                 endpoints.MapRazorPages();
                 endpoints.MapHub<MangaProjectApi.Hubs.LiveChatHub>("/hubs/chat");
+                if (Directory.Exists(wwwrootPath))
+                {
+                    endpoints.MapFallbackToFile("index.html");
+                }
             });
         }
     }
