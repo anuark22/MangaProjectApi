@@ -28,6 +28,7 @@ namespace Models
         public bool IsErotic { get; set; }
         public bool IsFeatured { get; set; }
         public long ViewCount { get; set; }
+        public int? TotalCount { get; set; }
 
         // Propiedades de conveniencia alineadas con las vistas de React
         public string MangaName => MangaTittle;

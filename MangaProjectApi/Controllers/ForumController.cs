@@ -125,14 +125,14 @@ namespace MangaProjectApi.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult GetComments(int postId)
+        public IActionResult GetComments(int postId, int? page = null, int? pageSize = null)
         {
-            Response<ForumComments> response = _forumService.GetComments(postId);
+            Response<ForumComments> response = _forumService.GetComments(postId, page, pageSize);
             return ResponseHandler(response);
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddComment([FromBody] CreateForumCommentDTO model)
+        public async Task<IActionResult> AddComment([FromForm] CreateForumCommentDTO model)
         {
             if (!ModelState.IsValid)
             {
@@ -165,7 +165,8 @@ namespace MangaProjectApi.Controllers
             }
 
             // Detección de comentarios duplicados idénticos en menos de 30s
-            if (_antiSpamService.IsDuplicateContent($"comment_{userId}_{model.PostId}", model.Content, 30))
+            string dupSignature = $"{model.Content}:{model.MediaUrl}:{model.MediaFile?.FileName}";
+            if (!string.IsNullOrWhiteSpace(dupSignature) && _antiSpamService.IsDuplicateContent($"comment_{userId}_{model.PostId}", dupSignature, 30))
             {
                 return BadRequest(new
                 {
@@ -180,6 +181,34 @@ namespace MangaProjectApi.Controllers
             {
                 _antiSpamService.RecordAction("forum_comment", userId.ToString());
             }
+            return ResponseHandler(response);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult GetReactions(int postId)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("UserId");
+            int? userId = userIdClaim != null && int.TryParse(userIdClaim.Value, out int id) ? id : null;
+            Response<ForumReactionSummaryDTO> response = _forumService.GetReactions(postId, userId);
+            return ResponseHandler(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleReaction([FromBody] ToggleForumReactionDTO model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("UserId");
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return Unauthorized(new { Status = 401, ErrorDescription = "Token inválido o usuario no identificado." });
+            }
+
+            Response<DBClass> response = await _forumService.ToggleReaction(model, userId);
             return ResponseHandler(response);
         }
 

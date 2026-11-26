@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[ForumProcedures]
+CREATE PROCEDURE [dbo].[ForumProcedures]
     @PostId INT = NULL,
     @CommentId INT = NULL,
     @UserId INT = NULL,
@@ -7,6 +7,11 @@ CREATE OR ALTER PROCEDURE [dbo].[ForumProcedures]
     @Topic VARCHAR(100) = NULL,
     @SubTopic VARCHAR(100) = NULL,
     @SortBy VARCHAR(50) = 'Latest',
+    @ParentCommentId INT = NULL,
+    @MediaUrl VARCHAR(1000) = NULL,
+    @ReactionKey NVARCHAR(64) = NULL,
+    @Page INT = NULL,
+    @PageSize INT = NULL,
     @Action INT
 AS
 BEGIN
@@ -26,6 +31,7 @@ BEGIN
             fp.[UserId],
             ISNULL(u.[Username], 'Unknown') AS [UserName],
             ISNULL(u.[Email], '') AS [Email],
+            u.[AvatarUrl],
             fp.[ViewsCount],
             (SELECT COUNT(1) FROM [dbo].[ForumComments] fc WHERE fc.[PostId] = fp.[PostId]) AS [PostCommentsCount],
             fp.[CreatedAt],
@@ -145,7 +151,7 @@ BEGIN
     END
 
     -- =========================================================================
-    -- ACTION 6: GET COMMENTS (Obtener comentarios de una discusión)
+    -- ACTION 6: GET COMMENTS (Obtener comentarios paginados con citas y media)
     -- =========================================================================
     IF @Action = 6
     BEGIN
@@ -154,17 +160,29 @@ BEGIN
             fc.[PostId],
             fc.[UserId],
             fc.[Content],
+            fc.[ParentCommentId],
+            fc.[MediaUrl],
             fc.[CreatedAt],
             ISNULL(u.[Username], 'Unknown') AS [UserName],
-            ISNULL(u.[Email], '') AS [Email]
+            ISNULL(u.[Email], '') AS [Email],
+            u.[AvatarUrl],
+            ISNULL(pu.[Username], '') AS [QuotedUserName],
+            LEFT(ISNULL(parent.[Content], ''), 220) AS [QuotedContent],
+            COUNT(*) OVER() AS [TotalCount]
         FROM [dbo].[ForumComments] fc
         LEFT JOIN [dbo].[Users] u ON fc.[UserId] = u.[UserId]
+        LEFT JOIN [dbo].[ForumComments] parent ON fc.[ParentCommentId] = parent.[CommentId]
+        LEFT JOIN [dbo].[Users] pu ON parent.[UserId] = pu.[UserId]
         WHERE fc.[PostId] = @PostId
-        ORDER BY fc.[CreatedAt] ASC;
+        ORDER BY fc.[CreatedAt] ASC
+        OFFSET CASE WHEN @Page IS NOT NULL AND @PageSize IS NOT NULL AND @Page >= 1 AND @PageSize >= 1
+                    THEN (@Page - 1) * @PageSize ELSE 0 END ROWS
+        FETCH NEXT CASE WHEN @Page IS NOT NULL AND @PageSize IS NOT NULL AND @Page >= 1 AND @PageSize >= 1
+                        THEN @PageSize ELSE 2147483647 END ROWS ONLY;
     END
 
     -- =========================================================================
-    -- ACTION 7: ADD COMMENT (Agregar comentario a una discusión)
+    -- ACTION 7: ADD COMMENT (Agregar comentario con cita opcional y media)
     -- =========================================================================
     IF @Action = 7
     BEGIN
@@ -175,8 +193,8 @@ BEGIN
         END
 
         BEGIN TRY
-            INSERT INTO [dbo].[ForumComments] ([PostId], [UserId], [Content], [CreatedAt])
-            VALUES (@PostId, @UserId, TRIM(@Content), CURRENT_TIMESTAMP);
+            INSERT INTO [dbo].[ForumComments] ([PostId], [UserId], [Content], [ParentCommentId], [MediaUrl], [CreatedAt])
+            VALUES (@PostId, @UserId, ISNULL(TRIM(@Content), ''), @ParentCommentId, @MediaUrl, CURRENT_TIMESTAMP);
 
             SELECT 200 AS [Status], SCOPE_IDENTITY() AS [NewCommentId];
         END TRY
@@ -199,6 +217,55 @@ BEGIN
         BEGIN CATCH
             SELECT 500 AS [Status], ERROR_MESSAGE() AS [ErrorDescription];
         END CATCH
+    END
+
+    -- =========================================================================
+    -- ACTION 9: TOGGLE REACTION (Agregar o quitar emoji/sticker en post o comentario)
+    -- =========================================================================
+    IF @Action = 9
+    BEGIN
+        IF EXISTS (
+            SELECT 1 FROM [dbo].[ForumReactions]
+            WHERE [PostId] = @PostId
+              AND (([CommentId] IS NULL AND @CommentId IS NULL) OR [CommentId] = @CommentId)
+              AND [UserId] = @UserId
+              AND [ReactionKey] = @ReactionKey
+        )
+        BEGIN
+            DELETE FROM [dbo].[ForumReactions]
+            WHERE [PostId] = @PostId
+              AND (([CommentId] IS NULL AND @CommentId IS NULL) OR [CommentId] = @CommentId)
+              AND [UserId] = @UserId
+              AND [ReactionKey] = @ReactionKey;
+
+            SELECT 200 AS [Status], 'REMOVED' AS [ErrorDescription];
+        END
+        ELSE
+        BEGIN
+            INSERT INTO [dbo].[ForumReactions] ([PostId], [CommentId], [UserId], [ReactionKey], [CreatedAt])
+            VALUES (@PostId, @CommentId, @UserId, @ReactionKey, CURRENT_TIMESTAMP);
+
+            SELECT 200 AS [Status], 'ADDED' AS [ErrorDescription];
+        END
+    END
+
+    -- =========================================================================
+    -- ACTION 10: GET REACTIONS (Listar reacciones agrupadas por comentario/post)
+    -- =========================================================================
+    IF @Action = 10
+    BEGIN
+        SELECT
+            fr.[PostId],
+            fr.[CommentId],
+            fr.[ReactionKey],
+            COUNT(1) AS [Count],
+            MAX(CASE WHEN @UserId IS NOT NULL AND fr.[UserId] = @UserId THEN 1 ELSE 0 END) AS [UserReacted],
+            STRING_AGG(ISNULL(u.[Username], 'User'), ', ') AS [UsersPreview]
+        FROM [dbo].[ForumReactions] fr
+        LEFT JOIN [dbo].[Users] u ON fr.[UserId] = u.[UserId]
+        WHERE fr.[PostId] = @PostId
+        GROUP BY fr.[PostId], fr.[CommentId], fr.[ReactionKey]
+        ORDER BY [Count] DESC, fr.[ReactionKey] ASC;
     END
 END
 RETURN 0;

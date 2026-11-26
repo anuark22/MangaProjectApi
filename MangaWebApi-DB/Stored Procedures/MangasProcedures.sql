@@ -15,6 +15,9 @@
     @IsErotic BIT = NULL,
     @IsFeatured BIT = NULL,
     @DemographyId INT = NULL,
+    @GenreIds VARCHAR(200) = NULL,
+    @Page INT = NULL,
+    @PageSize INT = NULL,
     @Action INT 
 AS
 BEGIN
@@ -46,14 +49,15 @@ BEGIN
             m.[IsAmateur],
             m.[IsErotic],
             m.[IsFeatured],
-            m.[ViewCount]
+            m.[ViewCount],
+            COUNT(*) OVER() AS [TotalCount]
         FROM [dbo].[Mangas] m
         LEFT JOIN [dbo].[MangasType] mt ON m.[MangaTypeId] = mt.[MangaTypeId]
         LEFT JOIN [dbo].[MangasDemographics] md ON m.[MangaId] = md.[MangaId]
         LEFT JOIN [dbo].[Demographics] d ON md.[DemographyId] = d.[DemographyId]
         WHERE 
             (@MangaId IS NULL OR m.[MangaId] = @MangaId)
-            AND (@MangaTittle IS NULL OR m.[MangaTittle] LIKE '%' + @MangaTittle + '%')
+            AND (@MangaTittle IS NULL OR m.[MangaTittle] LIKE '%' + @MangaTittle + '%' OR m.[AlternativeNames] LIKE '%' + @MangaTittle + '%')
             AND (@MangaTypeId IS NULL OR m.[MangaTypeId] = @MangaTypeId)
             AND (@DemographyId IS NULL OR md.[DemographyId] = @DemographyId)
             AND (@Status IS NULL OR m.[Status] = @Status)
@@ -61,7 +65,25 @@ BEGIN
             AND (@IsErotic IS NULL OR m.[IsErotic] = @IsErotic)
             AND (@IsFeatured IS NULL OR m.[IsFeatured] = @IsFeatured)
             AND (@Hidden IS NULL OR m.[Hidden] = @Hidden)
-        ORDER BY m.[MangaId] DESC;
+            AND (
+                @GenreIds IS NULL OR LTRIM(RTRIM(@GenreIds)) = '' OR
+                NOT EXISTS (
+                    SELECT 1
+                    FROM STRING_SPLIT(@GenreIds, ',') s
+                    WHERE TRY_CAST(LTRIM(RTRIM(s.[value])) AS INT) IS NOT NULL
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM [dbo].[MangaGenres] mg
+                          WHERE mg.[MangaId] = m.[MangaId]
+                            AND mg.[GenreId] = TRY_CAST(LTRIM(RTRIM(s.[value])) AS INT)
+                      )
+                )
+            )
+        ORDER BY m.[MangaId] DESC
+        OFFSET CASE WHEN @Page IS NOT NULL AND @PageSize IS NOT NULL AND @Page >= 1 AND @PageSize >= 1
+                    THEN (@Page - 1) * @PageSize ELSE 0 END ROWS
+        FETCH NEXT CASE WHEN @Page IS NOT NULL AND @PageSize IS NOT NULL AND @Page >= 1 AND @PageSize >= 1
+                        THEN @PageSize ELSE 2147483647 END ROWS ONLY;
     END
 
     -- =========================================================================

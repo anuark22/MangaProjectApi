@@ -36,7 +36,10 @@ namespace MangaProjectApi.Controllers
             string? status,
             bool? isAmateur,
             bool? isErotic,
-            bool? isFeatured)
+            bool? isFeatured,
+            string? genreIds,
+            int? page,
+            int? pageSize)
         {
             Response<Mangas> response = _mangasService.GetMangas(
                 mangaId, 
@@ -46,7 +49,10 @@ namespace MangaProjectApi.Controllers
                 status, 
                 isAmateur, 
                 isErotic, 
-                isFeatured
+                isFeatured,
+                genreIds,
+                page,
+                pageSize
             );
             return ResponseHandler(response);
         }

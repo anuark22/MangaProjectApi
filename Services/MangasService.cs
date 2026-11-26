@@ -34,7 +34,10 @@ namespace Services
             string? status = null,
             bool? isAmateur = null,
             bool? isErotic = null,
-            bool? isFeatured = null)
+            bool? isFeatured = null,
+            string? genreIds = null,
+            int? page = null,
+            int? pageSize = null)
         {
             Response<Mangas> response = new();
             int action = 1;
@@ -48,7 +51,10 @@ namespace Services
                 Status = status,
                 IsAmateur = isAmateur,
                 IsErotic = isErotic,
-                IsFeatured = isFeatured
+                IsFeatured = isFeatured,
+                GenreIds = genreIds,
+                Page = page,
+                PageSize = pageSize
             };
 
             response.Items = _commonService.Query<Mangas>("MangasProcedures", param, CommandType.StoredProcedure);

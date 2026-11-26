@@ -13,7 +13,10 @@ namespace Services.Interfaces
             string? status = null,
             bool? isAmateur = null,
             bool? isErotic = null,
-            bool? isFeatured = null
+            bool? isFeatured = null,
+            string? genreIds = null,
+            int? page = null,
+            int? pageSize = null
         );
         Response<Mangas> GetPopularMangas(int top = 10);
         Response<MangaDetailDTO> GetMangaDetail(int mangaId);

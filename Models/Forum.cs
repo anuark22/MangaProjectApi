@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 
@@ -13,6 +14,7 @@ namespace Models
         public int UserId { get; set; }
         public string UserName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string? AvatarUrl { get; set; }
         public int ViewsCount { get; set; }
         public int PostCommentsCount { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -35,7 +37,13 @@ namespace Models
         public int UserId { get; set; }
         public string UserName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string? AvatarUrl { get; set; }
         public string Content { get; set; } = string.Empty;
+        public int? ParentCommentId { get; set; }
+        public string? MediaUrl { get; set; }
+        public string? QuotedUserName { get; set; }
+        public string? QuotedContent { get; set; }
+        public int? TotalCount { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 
@@ -61,6 +69,26 @@ namespace Models
     {
         public int PostId { get; set; }
         public string Content { get; set; } = string.Empty;
+        public int? ParentCommentId { get; set; }
+        public string? MediaUrl { get; set; }
+        public IFormFile? MediaFile { get; set; }
         public string? Honeypot { get; set; }
+    }
+
+    public class ForumReactionSummaryDTO
+    {
+        public int PostId { get; set; }
+        public int? CommentId { get; set; }
+        public string ReactionKey { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public bool UserReacted { get; set; }
+        public string? UsersPreview { get; set; }
+    }
+
+    public class ToggleForumReactionDTO
+    {
+        public int PostId { get; set; }
+        public int? CommentId { get; set; }
+        public string ReactionKey { get; set; } = string.Empty;
     }
 }
