@@ -78,6 +78,27 @@
     <Build Include="Stored Procedures\MangaGenresProcedures.sql" />
     <Build Include="Tables\MangaPages.sql" />
     <Build Include="Stored Procedures\MangaChaptersProcedures.sql" />
+    <Build Include="Tables\AuditLogs.sql" />
+    <Build Include="Tables\ChapterComments.sql" />
+    <Build Include="Tables\ChapterReports.sql" />
+    <Build Include="Tables\ForumComments.sql" />
+    <Build Include="Tables\ForumPosts.sql" />
+    <Build Include="Tables\ForumReactions.sql" />
+    <Build Include="Tables\LiveChatMessages.sql" />
+    <Build Include="Tables\Notices.sql" />
+    <Build Include="Tables\ScanGroupApplications.sql" />
+    <Build Include="Tables\UserMangaLists.sql" />
+    <Build Include="Tables\UserReadChapters.sql" />
+    <Build Include="Stored Procedures\AuditLogsProcedures.sql" />
+    <Build Include="Stored Procedures\ChapterCommentsProcedures.sql" />
+    <Build Include="Stored Procedures\ChapterReportsProcedures.sql" />
+    <Build Include="Stored Procedures\ForumProcedures.sql" />
+    <Build Include="Stored Procedures\LiveChatMessagesProcedures.sql" />
+    <Build Include="Stored Procedures\NoticesProcedures.sql" />
+    <Build Include="Stored Procedures\RolesProcedures.sql" />
+    <Build Include="Stored Procedures\ScanGroupApplicationsProcedures.sql" />
+    <Build Include="Stored Procedures\UserMangaListsProcedures.sql" />
+    <Build Include="Stored Procedures\UserReadChaptersProcedures.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="MangaWebApi-DB.refactorlog" />
