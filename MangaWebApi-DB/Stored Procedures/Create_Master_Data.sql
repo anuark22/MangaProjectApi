@@ -50,6 +50,28 @@ BEGIN
 		WHERE RoleId = 3
 
 	-- -------------------------------------------------------------------------
+	-- DEMOGRAFÍAS DEFAULT
+	-- -------------------------------------------------------------------------
+	IF NOT EXISTS(SELECT 1 FROM Demographics WHERE Name = 'Shounen')
+		INSERT INTO Demographics (Name, Description, DemographyImgUrl) VALUES ('Shounen', 'Dirigido principalmente a un público juvenil masculino', '');
+	IF NOT EXISTS(SELECT 1 FROM Demographics WHERE Name = 'Seinen')
+		INSERT INTO Demographics (Name, Description, DemographyImgUrl) VALUES ('Seinen', 'Dirigido a un público adulto joven', '');
+	IF NOT EXISTS(SELECT 1 FROM Demographics WHERE Name = 'Shoujo')
+		INSERT INTO Demographics (Name, Description, DemographyImgUrl) VALUES ('Shoujo', 'Dirigido principalmente a un público juvenil femenino', '');
+	IF NOT EXISTS(SELECT 1 FROM Demographics WHERE Name = 'Josei')
+		INSERT INTO Demographics (Name, Description, DemographyImgUrl) VALUES ('Josei', 'Dirigido a un público femenino adulto', '');
+
+	-- -------------------------------------------------------------------------
+	-- TIPOS DE MANGA DEFAULT
+	-- -------------------------------------------------------------------------
+	IF NOT EXISTS(SELECT 1 FROM MangasType WHERE MangaTypeName = 'Manga')
+		INSERT INTO MangasType (MangaTypeName, MangaTypeImgUrl, Status) VALUES ('Manga', '', 1);
+	IF NOT EXISTS(SELECT 1 FROM MangasType WHERE MangaTypeName = 'Manhwa')
+		INSERT INTO MangasType (MangaTypeName, MangaTypeImgUrl, Status) VALUES ('Manhwa', '', 1);
+	IF NOT EXISTS(SELECT 1 FROM MangasType WHERE MangaTypeName = 'Manhua')
+		INSERT INTO MangasType (MangaTypeName, MangaTypeImgUrl, Status) VALUES ('Manhua', '', 1);
+
+	-- -------------------------------------------------------------------------
 	-- ACTUALIZACIÓN DE IMÁGENES DE GÉNEROS (.WEBP OPTIMIZADO)
 	-- -------------------------------------------------------------------------
 	UPDATE Genres SET GenreImgUrl = 'genre_shounen.webp' WHERE GenreName = 'Shounen';
