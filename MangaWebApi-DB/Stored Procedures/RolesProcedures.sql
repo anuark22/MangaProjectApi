@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[RolesProcedures]
+CREATE PROCEDURE [dbo].[RolesProcedures]
     @RoleId INT = NULL,
     @RoleName VARCHAR(45) = NULL,
     @RoleDescription VARCHAR(100) = NULL,

@@ -1,9 +1,4 @@
-SET QUOTED_IDENTIFIER ON;
-GO
-SET ANSI_NULLS ON;
-GO
-
-CREATE OR ALTER PROCEDURE [dbo].[ChapterCommentsProcedures]
+CREATE PROCEDURE [dbo].[ChapterCommentsProcedures]
     @CommentId INT = NULL,
     @ChapterId INT = NULL,
     @UserId INT = NULL,

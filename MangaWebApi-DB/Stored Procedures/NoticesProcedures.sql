@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[NoticesProcedures]
+CREATE PROCEDURE [dbo].[NoticesProcedures]
     @NoticeId INT = NULL,
     @Title VARCHAR(255) = NULL,
     @Content VARCHAR(MAX) = NULL,

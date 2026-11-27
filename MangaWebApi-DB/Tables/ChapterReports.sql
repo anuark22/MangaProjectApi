@@ -24,9 +24,6 @@ CREATE TABLE [dbo].[ChapterReports]
 );
 GO
 
-SET QUOTED_IDENTIFIER ON;
-GO
-
 CREATE UNIQUE INDEX [UX_ChapterReports_Chapter_User]
 ON [dbo].[ChapterReports]([ChapterId], [UserId])
 WHERE [ChapterId] IS NOT NULL;
