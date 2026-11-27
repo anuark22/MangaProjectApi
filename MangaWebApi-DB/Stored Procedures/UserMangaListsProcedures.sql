@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[UserMangaListsProcedures]
+CREATE PROCEDURE [dbo].[UserMangaListsProcedures]
     @UserListId INT = NULL,
     @UserId INT = NULL,
     @MangaId INT = NULL,

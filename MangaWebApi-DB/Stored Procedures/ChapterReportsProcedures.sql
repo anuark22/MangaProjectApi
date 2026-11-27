@@ -1,9 +1,4 @@
-SET QUOTED_IDENTIFIER ON;
-GO
-SET ANSI_NULLS ON;
-GO
-
-CREATE OR ALTER PROCEDURE [dbo].[ChapterReportsProcedures]
+CREATE PROCEDURE [dbo].[ChapterReportsProcedures]
     @ReportId INT = NULL,
     @ChapterId INT = NULL,
     @UserId INT = NULL,

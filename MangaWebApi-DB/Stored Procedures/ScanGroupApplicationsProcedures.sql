@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE [dbo].[ScanGroupApplicationsProcedures]
+CREATE PROCEDURE [dbo].[ScanGroupApplicationsProcedures]
     @ApplicationId INT = NULL,
     @UserId INT = NULL,
     @ScanName VARCHAR(255) = NULL,
