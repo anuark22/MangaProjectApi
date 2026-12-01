@@ -7,121 +7,121 @@
 ![SignalR](https://img.shields.io/badge/Real--Time-SignalR-10B981?style=for-the-badge)
 ![WebP](https://img.shields.io/badge/Images-SkiaSharp%20WebP-4285F4?style=for-the-badge)
 
-**MangaProjectApi** es el backend RESTful y en tiempo real (WebSockets) construido en **ASP.NET Core 8** para la plataforma de lectura, comunidad y gestión de scanlation **OurMangaSite**. Provee gestión completa de catálogos de manga, subida de capítulos optimizados automáticamente a `.webp`, sistema de usuarios con autenticación JWT y roles, flujo de postulación para *Scan Groups*, foro comunitario, comentarios, reportes, chat en vivo y auditoría.
+**MangaProjectApi** is the RESTful and real-time (WebSockets) backend built with **ASP.NET Core 8** for the manga reading, community, and scanlation management platform **OurMangaSite**. It provides full catalog management, automatic `.webp` chapter and asset image optimization, JWT authentication with role-based access control, Scan Group application workflows, community forums, chapter comments & reports, live chat, and audit logging.
 
 ---
 
-## 📑 Tabla de Contenidos
+## 📑 Table of Contents
 
-- [Características Principales](#-características-principales)
-- [Stack Tecnológico](#-stack-tecnológico)
-- [Arquitectura y Estructura del Proyecto](#-arquitectura-y-estructura-del-proyecto)
-- [Requisitos Previos](#-requisitos-previos)
-- [Instalación y Configuración](#-instalación-y-configuración)
-  - [1. Clonar el repositorio](#1-clonar-el-repositorio)
-  - [2. Configurar `appsettings.json`](#2-configurar-appsettingsjson)
-  - [3. Configurar la Base de Datos](#3-configurar-la-base-de-datos)
-  - [4. Ejecutar la API](#4-ejecutar-la-api)
-- [Sistema de Roles y Seguridad](#-sistema-de-roles-y-seguridad)
-- [Optimización Automática de Imágenes (`.webp`)](#-optimización-automática-de-imágenes-webp)
-- [Endpoints Principales de la API](#-endpoints-principales-de-la-api)
-- [Formato Estándar de Respuesta](#-formato-estándar-de-respuesta)
-- [Chat en Vivo (SignalR)](#-chat-en-vivo-signalr)
-- [Contribución y Licencia](#-contribución-y-licencia)
-
----
-
-## ✨ Características Principales
-
-- **Gestión Integral de Catálogo:** CRUD de mangas, capítulos, páginas secuenciales, géneros, demografías, tipos de obra y noticias.
-- **Optimización Automática a `.webp`:** Todo archivo de imagen subido (`.jpg`, `.png`, `.bmp`, `.gif`, etc.) es decodificado y comprimido automáticamente a formato **WebP** mediante `SkiaSharp`, reduciendo el consumo de almacenamiento y ancho de banda hasta en un 80%.
-- **Autenticación y Seguridad JWT:** Hashing de contraseñas con **BCrypt**, tokens JWT con validación por middleware personalizado y control de acceso por roles (`[Authorize]`, `[AdminOnly]`, `[AllowAnonymous]`).
-- **Recuperación de Contraseña por Correo:** Flujo completo con generación de tokens criptográficos con expiración, validación y envío de correos HTML vía SMTP (`EmailService`).
-- **Flujo de Solicitudes para Scan Groups:** Los usuarios pueden postularse enviando los datos y logo de su grupo; los administradores aprueban o rechazan desde el dashboard. Al aprobar, una transacción atómica crea el Scan Group y asciende automáticamente el rol del usuario.
-- **Comunidad e Interacción:** Foro con publicaciones, comentarios y reacciones; comentarios en capítulos; lista personal de lectura (`UserMangaLists`) con progreso (`UserReadChapters`); y sistema de reportes de capítulos.
-- **Chat en Vivo con Anti-Spam:** Hub de **SignalR** (`/hubs/chat`) con historial en memoria persistido en SQL Server, contador de usuarios conectados y protección anti-spam por usuario.
-- **Auditoría, Logs y SEO:** Registro de acciones administrativas (`AuditLogs`), bitácora de errores con `NLog` y `Sentry`, compresión Brotli y generación dinámica de `/sitemap.xml`.
+- [Key Features](#-key-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture & Project Structure](#-architecture--project-structure)
+- [Prerequisites](#-prerequisites)
+- [Installation & Setup](#-installation--setup)
+  - [1. Clone the repository](#1-clone-the-repository)
+  - [2. Configure `appsettings.json`](#2-configure-appsettingsjson)
+  - [3. Set up the Database](#3-set-up-the-database)
+  - [4. Run the API](#4-run-the-api)
+- [Roles & Security](#-roles--security)
+- [Automatic Image Optimization (`.webp`)](#-automatic-image-optimization-webp)
+- [Main API Endpoints](#-main-api-endpoints)
+- [Standard Response Format](#-standard-response-format)
+- [Live Chat (SignalR)](#-live-chat-signalr)
+- [Contributing & License](#-contributing--license)
 
 ---
 
-## 🛠 Stack Tecnológico
+## ✨ Key Features
 
-| Capa | Tecnología |
+- **Comprehensive Catalog Management:** Full CRUD for mangas, chapters, sequential pages, genres, demographics, manga types, and featured notices.
+- **Automatic `.webp` Image Optimization:** Every uploaded image (`.jpg`, `.png`, `.bmp`, `.gif`, etc.) is decoded and automatically compressed to **WebP** using `SkiaSharp`, reducing storage and bandwidth usage by up to 80%.
+- **JWT Authentication & Security:** Password hashing with **BCrypt**, JWT Bearer tokens validated via custom middleware, and role-based authorization (`[Authorize]`, `[AdminOnly]`, `[AllowAnonymous]`).
+- **Email Password Recovery:** Complete recovery flow with cryptographically secure expiring tokens, token validation, and styled HTML emails sent via SMTP (`EmailService`).
+- **Scan Group Application Workflow:** Regular users can apply to become a Scan Group by submitting their group details and logo; administrators review and approve/reject applications from the dashboard. Approval runs an atomic SQL transaction that creates the Scan Group and promotes the user's role automatically.
+- **Community & Engagement:** Forum posts, comments, and reactions; chapter-level comments; personal reading lists (`UserMangaLists`) with reading progress (`UserReadChapters`); and chapter issue reporting.
+- **Live Chat with Anti-Spam:** **SignalR** hub (`/hubs/chat`) backed by an in-memory ring buffer persisted in SQL Server, live connected user counter, and per-user anti-spam protection.
+- **Auditing, Logging & SEO:** Administrative action tracking (`AuditLogs`), structured error logging with `NLog` and `Sentry`, Brotli HTTP compression, and dynamic `/sitemap.xml` generation.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
 |---|---|
 | **Framework** | .NET 8 (ASP.NET Core Web API) |
-| **Base de Datos** | Microsoft SQL Server (Tablas y Stored Procedures) |
-| **Acceso a Datos** | Dapper (`2.1.35`) + `System.Data.SqlClient` |
-| **Autenticación** | JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer`) + `BCrypt.Net` |
-| **Procesamiento de Imágenes** | `SkiaSharp` (conversión y compresión nativa a `.webp`) |
-| **Tiempo Real** | ASP.NET Core SignalR (`/hubs/chat`) |
-| **Serialización y Docs** | `Newtonsoft.Json` + Swagger / OpenAPI (`Swashbuckle.AspNetCore`) |
-| **Observabilidad** | `NLog` + `Sentry.AspNetCore` |
-| **Compresión HTTP** | Brotli Response Compression |
+| **Database** | Microsoft SQL Server (Tables & Stored Procedures) |
+| **Data Access** | Dapper (`2.1.35`) + `System.Data.SqlClient` |
+| **Authentication** | JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer`) + `BCrypt.Net` |
+| **Image Processing** | `SkiaSharp` (native `.webp` encoding and compression) |
+| **Real-Time** | ASP.NET Core SignalR (`/hubs/chat`) |
+| **Serialization & Docs** | `Newtonsoft.Json` + Swagger / OpenAPI (`Swashbuckle.AspNetCore`) |
+| **Observability** | `NLog` + `Sentry.AspNetCore` |
+| **HTTP Compression** | Brotli Response Compression |
 
 ---
 
-## 🏗 Arquitectura y Estructura del Proyecto
+## 🏗 Architecture & Project Structure
 
-El proyecto sigue una **arquitectura multicapa limpia** dividida en cuatro proyectos dentro de `MangaProjectApi.sln`:
+The solution follows a **clean multi-layered architecture** organized into four projects inside `MangaProjectApi.sln`:
 
 ```text
 MangaProjectApi/
-├── MangaProjectApi/                 # Capa de Presentación (Controllers, Hubs, Middleware, Startup)
-│   ├── Controllers/                 # Controladores REST (Users, Mangas, Roles, Forum, etc.)
+├── MangaProjectApi/                 # Presentation Layer (Controllers, Hubs, Middleware, Startup)
+│   ├── Controllers/                 # REST Controllers (Users, Mangas, Roles, Forum, etc.)
 │   ├── CustomMiddleware/            # JwtMiddleware, JwtAttributes ([Authorize], [AdminOnly])
 │   ├── Hubs/                        # LiveChatHub (SignalR)
-│   ├── Files/                       # Almacenamiento estático servido en /Files (portadas, capítulos, etc.)
-│   ├── appsettings.example.json     # Plantilla de configuración de ejemplo
+│   ├── Files/                       # Static storage served at /Files (covers, chapters, etc.)
+│   ├── appsettings.example.json     # Sample configuration template
 │   ├── Program.cs
-│   └── Startup.cs                   # Registro de DI, CORS, JWT, Swagger, SignalR y StaticFiles
+│   └── Startup.cs                   # DI registration, CORS, JWT, Swagger, SignalR & StaticFiles
 │
-├── Services/                        # Capa de Lógica de Negocio e Integraciones
-│   ├── Interfaces/                  # Contratos de servicios (IMangasService, IImageStorageService, etc.)
-│   ├── ImageStorageService.cs       # Conversión y guardado automático a .webp con SkiaSharp
-│   ├── EmailService.cs              # Envío de correos HTML SMTP para recuperación de contraseña
-│   ├── AntiSpamService.cs           # Control de spam para chat/comentarios
-│   └── ...                          # Implementaciones de servicios por dominio
+├── Services/                        # Business Logic & Integrations Layer
+│   ├── Interfaces/                  # Service contracts (IMangasService, IImageStorageService, etc.)
+│   ├── ImageStorageService.cs       # Automatic .webp conversion & storage via SkiaSharp
+│   ├── EmailService.cs              # HTML SMTP email sender for password recovery
+│   ├── AntiSpamService.cs           # Rate-limiting / anti-spam guard for chat & comments
+│   └── ...                          # Domain-specific service implementations
 │
-├── Models/                          # Capa de Entidades, DTOs y Respuestas
-│   ├── Response.cs                  # Wrapper genérico de respuestas HTTP
-│   ├── Enums.cs                     # Enumeraciones (RolesEnum, etc.)
-│   └── ...                          # Modelos de dominio y DTOs con DataAnnotations
+├── Models/                          # Domain Entities, DTOs & Response Wrappers
+│   ├── Response.cs                  # Generic HTTP response wrapper
+│   ├── Enums.cs                     # Enumerations (RolesEnum, etc.)
+│   └── ...                          # Domain models and DataAnnotations DTOs
 │
-└── MangaWebApi-DB/                  # Proyecto de Base de Datos SQL Server (SSDT)
-    ├── Tables/                      # Scripts DDL de las tablas
-    └── Stored Procedures/           # Procedimientos almacenados por módulo y Create_Master_Data.sql
+└── MangaWebApi-DB/                  # SQL Server Database Project (SSDT)
+    ├── Tables/                      # DDL table scripts
+    └── Stored Procedures/           # Stored procedures per module & Create_Master_Data.sql
 ```
 
 ---
 
-## 📋 Requisitos Previos
+## 📋 Prerequisites
 
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- **Microsoft SQL Server** (LocalDB, Express o Developer Edition)
-- **Visual Studio 2022** (opcional) o **VS Code** / terminal CLI
+- **Microsoft SQL Server** (LocalDB, Express, or Developer Edition)
+- **Visual Studio 2022** (optional) or **VS Code** / terminal CLI
 
 ---
 
-## 🚀 Instalación y Configuración
+## 🚀 Installation & Setup
 
-### 1. Clonar el repositorio
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/anuark22/MangaProjectApi.git
 cd MangaProjectApi
 ```
 
-### 2. Configurar `appsettings.json`
+### 2. Configure `appsettings.json`
 
-Copia el archivo de plantilla [`MangaProjectApi/appsettings.example.json`](MangaProjectApi/appsettings.example.json) y renómbralo a `appsettings.json` dentro de `MangaProjectApi/`:
+Copy [`MangaProjectApi/appsettings.example.json`](MangaProjectApi/appsettings.example.json) to `MangaProjectApi/appsettings.json` and fill in your environment values:
 
 ```json
 {
   "ConnectionStrings": {
-    "connection": "Data Source=TU_SERVIDOR_SQL; Initial Catalog=mangawebapi; Integrated Security=true;"
+    "connection": "Data Source=YOUR_SQL_SERVER; Initial Catalog=mangawebapi; Integrated Security=true;"
   },
   "Jwt": {
-    "Key": "TU_CLAVE_SECRETA_JWT_MINIMO_32_CARACTERES",
+    "Key": "YOUR_JWT_SECRET_KEY_MIN_32_CHARS",
     "Issuer": "https://localhost:44311/",
     "Audience": "https://localhost:44311/"
   },
@@ -139,28 +139,28 @@ Copia el archivo de plantilla [`MangaProjectApi/appsettings.example.json`](Manga
     "SmtpServer": "smtp.gmail.com",
     "Port": 587,
     "SenderName": "OurMangaSite",
-    "SenderEmail": "tu_correo@gmail.com",
-    "Username": "tu_correo@gmail.com",
-    "Password": "TU_APP_PASSWORD",
+    "SenderEmail": "your_email@gmail.com",
+    "Username": "your_email@gmail.com",
+    "Password": "YOUR_APP_PASSWORD",
     "EnableSsl": true,
     "FrontendResetUrl": "http://localhost:3000/reset-password"
   }
 }
 ```
 
-> **Nota sobre `EmailSettings`:** Si dejas `Username` y `Password` vacíos en desarrollo, la API simulará el envío en consola/logs para permitir probar el flujo sin servidor SMTP externo. Para envíos reales con Gmail, utiliza una *Contraseña de aplicación* de Google.
+> **Note on `EmailSettings`:** Leaving `Username` and `Password` empty in development causes the service to simulate sending emails and log the recovery token to the console so you can test the flow without an SMTP server. For real Gmail delivery, use a Google *App Password*.
 
-### 3. Configurar la Base de Datos
+### 3. Set up the Database
 
-1. Crea una base de datos vacía llamada `mangawebapi` en tu instancia de SQL Server.
-2. Publica el proyecto SSDT `MangaWebApi-DB` desde Visual Studio **o** ejecuta los scripts ubicados en:
+1. Create an empty database named `mangawebapi` in your SQL Server instance.
+2. Publish the `MangaWebApi-DB` SSDT project from Visual Studio **or** execute the SQL scripts in:
    - `MangaWebApi-DB/Tables/*.sql`
    - `MangaWebApi-DB/Stored Procedures/*.sql`
-3. Al iniciar la API por primera vez, `Startup.cs` ejecutará automáticamente el procedimiento `Create_Master_Data` para inicializar los roles por defecto (`CLIENTE`, `ADMIN`, `SCAN`) y los recursos base.
+3. On first startup, `Startup.cs` automatically runs the `Create_Master_Data` stored procedure to seed default roles (`CLIENTE`, `ADMIN`, `SCAN`) and base assets.
 
-### 4. Ejecutar la API
+### 4. Run the API
 
-Desde la raíz del repositorio:
+From the repository root:
 
 ```bash
 dotnet restore
@@ -168,61 +168,61 @@ dotnet build
 dotnet run --project MangaProjectApi/MangaProjectApi.csproj
 ```
 
-Una vez iniciada, podrás acceder a la documentación interactiva de **Swagger** en:
-- `https://localhost:44311/swagger` (o el puerto configurado en `Properties/launchSettings.json`).
+Once running, interactive **Swagger** documentation is available at:
+- `https://localhost:44311/swagger` (or the port configured in `Properties/launchSettings.json`).
 
 ---
 
-## 🔐 Sistema de Roles y Seguridad
+## 🔐 Roles & Security
 
-La plataforma define tres roles base en `Models/Enums.cs` (`RolesEnum`) protegidos contra eliminación:
+The platform defines three core roles in `Models/Enums.cs` (`RolesEnum`) protected against deletion:
 
-| `RoleId` | Nombre | Descripción |
+| `RoleId` | Name | Description |
 |---|---|---|
-| `1` | `CLIENTE` | Usuario lector estándar (registro por defecto). |
-| `2` | `ADMIN` | Administrador total del sistema (gestión de roles, solicitudes, auditoría, reportes). |
-| `3` | `SCAN` | Miembro/líder de Scanlation habilitado para gestionar obras y subir capítulos. |
+| `1` | `CLIENTE` | Standard reader account (assigned on default registration). |
+| `2` | `ADMIN` | Full system administrator (roles, applications, audit logs, reports). |
+| `3` | `SCAN` | Scanlation member/leader allowed to manage series and upload chapters. |
 
-- Los endpoints públicos están marcados con `[AllowAnonymous]`.
-- Los endpoints privados validan el token en `Authorization: Bearer {token}` mediante `[Authorize]`.
-- Las rutas administrativas requieren el atributo `[AdminOnly]` (y en `RolesController` / `UsersController` incluyen protecciones contra eliminación de roles por defecto o auto-degradación del administrador).
-
----
-
-## 🖼 Optimización Automática de Imágenes (`.webp`)
-
-Todas las subidas de archivos multimedia (`CreateManga`, `UpdateManga`, `CreateGenre`, `CreateNotice`, `CreateScanGroup`, `Apply` de Scan Groups, `Demographics`, `MangasType` y páginas de capítulos en `MangaChaptersService`) utilizan [`IImageStorageService`](Services/Interfaces/IImageStorageService.cs):
-
-1. Valida que el archivo pertenezca a un formato permitido (`.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.jfif`, `.gif`, `.tif`, `.tiff`).
-2. Decodifica la imagen en memoria con **SkiaSharp** preservando transparencias.
-3. Codifica y guarda el archivo en `MangaProjectApi/Files/` (o `Files/Chapters/`) en formato **`.webp`** (calidad `82` por defecto; `80` en páginas de capítulos).
-4. Los servicios concatenan automáticamente `MultimediaBaseUrl` al retornar las respuestas al cliente.
+- Public endpoints are decorated with `[AllowAnonymous]`.
+- Protected endpoints validate the `Authorization: Bearer {token}` header via `[Authorize]`.
+- Administrative endpoints require `[AdminOnly]` (and `RolesController` / `UsersController` enforce safeguards against deleting default roles or accidentally revoking one's own admin role).
 
 ---
 
-## 📡 Endpoints Principales de la API
+## 🖼 Automatic Image Optimization (`.webp`)
 
-La convención de enrutamiento de los controladores es `[controller]/[action]`:
+All media uploads (`CreateManga`, `UpdateManga`, `CreateGenre`, `CreateNotice`, `CreateScanGroup`, Scan Group `Apply`, `Demographics`, `MangasType`, and chapter pages in `MangaChaptersService`) go through [`IImageStorageService`](Services/Interfaces/IImageStorageService.cs):
 
-| Módulo / Controlador | Ruta Base | Responsabilidad |
+1. Validates that the uploaded file matches an allowed image extension (`.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.jfif`, `.gif`, `.tif`, `.tiff`).
+2. Decodes the image in memory with **SkiaSharp**, preserving transparency/alpha channels.
+3. Encodes and saves the file under `MangaProjectApi/Files/` (or `Files/Chapters/`) as **`.webp`** (quality `82` by default; `80` for chapter pages).
+4. Services automatically prepend `MultimediaBaseUrl` when returning image URLs to clients.
+
+---
+
+## 📡 Main API Endpoints
+
+Controllers follow the `[controller]/[action]` routing convention:
+
+| Module / Controller | Base Route | Responsibilities |
 |---|---|---|
-| **Usuarios** | `/Users/*` | `Register`, `Login`, `GetUsers`, `GetMyProfile`, `UpdateProfile`, `ChangePassword`, `ForgotPassword`, `ValidateRecoveryToken`, `ResetPassword`, `UpdateUserRole` |
-| **Roles** | `/Roles/*` | CRUD completo de roles (`GetRoles`, `CreateRole`, `UpdateRole`, `DeleteRole`) protegiendo roles por defecto |
-| **Mangas** | `/Mangas/*` | Catálogo, búsqueda y filtros avanzados, detalle y CRUD de mangas |
-| **Capítulos** | `/MangaChapters/*` | Listado de capítulos, subida masiva de páginas (`MangaPages`), lectura y progreso |
-| **Géneros / Tipos / Demografías** | `/Genres/*`, `/MangasType/*`, `/Demographics/*`, `/MangaGenres/*` | Administración de taxonomías e imágenes de clasificación |
-| **Scan Groups** | `/ScansGroups/*` | Listado y administración de grupos de scanlation |
-| **Solicitudes de Scan** | `/ScanGroupApplications/*` | `Apply`, `MyApplication`, `GetApplications` (Admin), `ReviewApplication` (aprobar/rechazar con creación automática y cambio de rol) |
-| **Lista del Usuario** | `/UserMangaLists/*` | Guardar, actualizar estado de lectura y eliminar mangas de *Your List* |
-| **Foro y Comunidad** | `/Forum/*`, `/ChapterComments/*`, `/ChapterReports/*` | Publicaciones, comentarios en foro/capítulos, reacciones y reportes |
-| **Noticias y Auditoría** | `/Notices/*`, `/AuditLogs/*` | Gestión de noticias destacadas y consulta de bitácora de auditoría |
-| **SEO** | `/sitemap.xml` | Generación dinámica de sitemap XML para buscadores (`SitemapController`) |
+| **Users** | `/Users/*` | `Register`, `Login`, `GetUsers`, `GetMyProfile`, `UpdateProfile`, `ChangePassword`, `ForgotPassword`, `ValidateRecoveryToken`, `ResetPassword`, `UpdateUserRole` |
+| **Roles** | `/Roles/*` | Full Role CRUD (`GetRoles`, `CreateRole`, `UpdateRole`, `DeleteRole`) with default role protection |
+| **Mangas** | `/Mangas/*` | Catalog listing, advanced search & filters, details, and manga CRUD |
+| **Chapters** | `/MangaChapters/*` | Chapter listing, bulk page uploads (`MangaPages`), reading, and progress |
+| **Genres / Types / Demographics** | `/Genres/*`, `/MangasType/*`, `/Demographics/*`, `/MangaGenres/*` | Taxonomy and category image management |
+| **Scan Groups** | `/ScansGroups/*` | Listing and management of scanlation groups |
+| **Scan Applications** | `/ScanGroupApplications/*` | `Apply`, `MyApplication`, `GetApplications` (Admin), `ReviewApplication` (approve/reject with atomic group creation and role upgrade) |
+| **User Reading List** | `/UserMangaLists/*` | Add, update reading status, and remove mangas from *Your List* |
+| **Forum & Community** | `/Forum/*`, `/ChapterComments/*`, `/ChapterReports/*` | Posts, forum/chapter comments, reactions, and issue reports |
+| **Notices & Audit** | `/Notices/*`, `/AuditLogs/*` | Featured announcements and administrative audit trail |
+| **SEO** | `/sitemap.xml` | Dynamic XML sitemap generation for search engines (`SitemapController`) |
 
 ---
 
-## 📦 Formato Estándar de Respuesta
+## 📦 Standard Response Format
 
-Todas las respuestas HTTP pasan por `HandlerController` devolviendo un contrato uniforme `Response<T>`:
+All HTTP responses flow through `HandlerController` using the uniform `Response<T>` contract:
 
 ```json
 {
@@ -237,32 +237,32 @@ Todas las respuestas HTTP pasan por `HandlerController` devolviendo un contrato 
 }
 ```
 
-En caso de error de validación o negocio, la API retorna el código HTTP correspondiente (`400`, `401`, `403`, `404`, `409`, `500`) con `"error": true` y el detalle en `"errorDescription"`.
+For validation or business errors, the API returns the corresponding HTTP status code (`400`, `401`, `403`, `404`, `409`, `500`) with `"error": true` and details in `"errorDescription"`.
 
 ---
 
-## 💬 Chat en Vivo (SignalR)
+## 💬 Live Chat (SignalR)
 
-El servidor expone el hub de WebSockets en:
+The WebSocket hub is exposed at:
 
 ```text
 /hubs/chat
 ```
 
-- Soporta autenticación JWT vía query string (`?access_token={token}`) configurada en `Startup.cs`.
-- Mantiene un *ring buffer* en memoria con los últimos **60 mensajes** sincronizados con la tabla `LiveChatMessages` en SQL Server.
-- Incorpora protección anti-spam individual mediante `IAntiSpamService` y emite el conteo de usuarios conectados en tiempo real.
+- Supports JWT authentication via query string (`?access_token={token}`) configured in `Startup.cs`.
+- Maintains an in-memory *ring buffer* of the latest **60 messages** synchronized with the `LiveChatMessages` table in SQL Server.
+- Includes per-user anti-spam throttling via `IAntiSpamService` and broadcasts live connected user counts.
 
 ---
 
-## 🤝 Contribución y Licencia
+## 🤝 Contributing & License
 
-1. Haz un *fork* del proyecto.
-2. Crea una rama para tu funcionalidad (`git checkout -b feature/nueva-funcionalidad`).
-3. Realiza tus cambios siguiendo las convenciones de capas (`Controllers` → `Services` → `Models` → `MangaWebApi-DB`).
-4. Asegúrate de que la solución compile sin errores (`dotnet build`).
-5. Envía un *Pull Request* describiendo los cambios realizados.
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/new-feature`).
+3. Follow the existing layered conventions (`Controllers` → `Services` → `Models` → `MangaWebApi-DB`).
+4. Ensure the solution builds cleanly (`dotnet build`).
+5. Open a *Pull Request* describing your changes.
 
 ---
 
-Desarrollado para **OurMangaSite** 🚀
+Built for **OurMangaSite** 🚀
