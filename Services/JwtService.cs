@@ -2,7 +2,7 @@
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using System.IdentityModel.Tokens.Jwt;
-using System.Net;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Text;
 using Models;
@@ -12,6 +12,7 @@ namespace Services
 {
     public class JwtService : IJwtService
     {
+        private static readonly HttpClient _httpClient = new HttpClient();
         private readonly IConfiguration _config;
 
         public JwtService(IConfiguration configuration)
@@ -142,12 +143,12 @@ namespace Services
 
         public bool ValidateRecaptcha(string response)
         {
-            using (var client = new WebClient())
-            {
-                var result = client.DownloadString(string.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", _config["Captcha:Secret"], response));
-                var obj = JObject.Parse(result);
-                return (bool)obj["success"];
-            }
+            var secret = Uri.EscapeDataString(_config["Captcha:Secret"] ?? string.Empty);
+            var token = Uri.EscapeDataString(response ?? string.Empty);
+            var url = $"https://www.google.com/recaptcha/api/siteverify?secret={secret}&response={token}";
+            var result = _httpClient.GetStringAsync(url).GetAwaiter().GetResult();
+            var obj = JObject.Parse(result);
+            return obj["success"]?.Value<bool>() ?? false;
         }
     }
 }

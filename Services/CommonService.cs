@@ -2,7 +2,7 @@
 using Dapper.Mapper;
 using Microsoft.Extensions.Configuration;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Services.Interfaces;
 
 namespace Services
@@ -14,12 +14,19 @@ namespace Services
         {
             _config = config;
         }
-        protected SqlConnection connection => new SqlConnection(
-            new SqlConnectionStringBuilder(_config.GetConnectionString("connection")).ConnectionString
-        );
+        private string BuildConnectionString()
+        {
+            var builder = new SqlConnectionStringBuilder(_config.GetConnectionString("connection"));
+            if (!builder.ShouldSerialize("TrustServerCertificate"))
+            {
+                builder.TrustServerCertificate = true;
+            }
+            return builder.ConnectionString;
+        }
+        protected SqlConnection connection => new SqlConnection(BuildConnectionString());
         public List<TReturn> Query<T1, T2, T3, TReturn>(string sql, Func<T1, T2, T3, TReturn> map, object param = null, IDbTransaction transaction = null, bool buffered = true, string splitOn = "id", int? commandTimeout = null, CommandType? commandType = null)
         {
-            using (var connection = new SqlConnection(new SqlConnectionStringBuilder(_config.GetConnectionString("connection")).ConnectionString))
+            using (var connection = new SqlConnection(BuildConnectionString()))
             {
                 connection.Open();
                 return connection.Query<T1, T2, T3, TReturn>(sql, map, param, transaction, buffered, splitOn, commandTimeout, commandType).ToList();

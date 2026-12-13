@@ -102,9 +102,9 @@ namespace MangaProjectApi
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = _config["Jwt:Issuer"].Trim(), // ← Usar Trim()
-                    ValidAudience = _config["Jwt:Audience"].Trim(),
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]))
+                    ValidIssuer = (_config["Jwt:Issuer"] ?? throw new InvalidOperationException("Jwt:Issuer no está configurado.")).Trim(),
+                    ValidAudience = (_config["Jwt:Audience"] ?? throw new InvalidOperationException("Jwt:Audience no está configurado.")).Trim(),
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key no está configurado.")))
                 };
                 // Permitir lectura de token JWT vía QueryString para WebSockets de SignalR (/hubs/chat)
                 options.Events = new JwtBearerEvents
