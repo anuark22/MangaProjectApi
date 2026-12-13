@@ -65,21 +65,21 @@ namespace MangaProjectApi
                     Title = "MangaProjectApi · OurMangaSite",
                     Version = "v1",
                     Description = @"
-Backend RESTful y en tiempo real (**ASP.NET Core 10 + SQL Server + Dapper + SignalR**) para la plataforma **OurMangaSite**.
+RESTful and real-time backend (**ASP.NET Core 10 + SQL Server + Dapper + SignalR**) powering the **OurMangaSite** platform.
 
-### 🔐 Autenticación JWT
-1. Inicia sesión en `POST /Users/Login` y copia el campo `token` de la respuesta.
-2. Haz clic en el botón **Authorize** e ingresa: `Bearer {tu_token}` *(la sesión se conserva al recargar)*.
-3. Los endpoints marcados con **`[Público]`** no requieren token; **`[JWT]`** requieren usuario autenticado; **`[Admin / Scan]`** requieren rol elevado.
+### 🔐 JWT Authentication
+1. Sign in via `POST /Users/Login` and copy the `token` field from the response.
+2. Click **Authorize** and enter: `Bearer {your_token}` *(authorization persists across page reloads)*.
+3. Endpoints tagged **`[Public]`** require no token; **`[JWT]`** require an authenticated user; **`[Admin / Scan]`** require elevated privileges.
 
-### 👥 Roles del Sistema (`RolesEnum`)
-| `RoleId` | Nombre | Alcance |
+### 👥 System Roles (`RolesEnum`)
+| `RoleId` | Name | Scope |
 |---|---|---|
-| `1` | `CLIENTE` | Lectura de catálogo, listas personales (`Your List`), comentarios, foro y postulación a Scan Group. |
-| `2` | `ADMIN` | Administración total: roles, aprobación de Scan Groups, reportes, noticias y auditoría. |
-| `3` | `SCAN` | Gestión de obras, subida masiva de capítulos y revisión de reportes de sus capítulos. |
+| `1` | `CLIENTE` | Catalog reading, personal lists (`Your List`), comments, forum, and Scan Group applications. |
+| `2` | `ADMIN` | Full administration: roles, Scan Group approvals, reports, notices, and audit logs. |
+| `3` | `SCAN` | Series management, bulk chapter uploads, and review of reports on their chapters. |
 
-### 📦 Contrato Estándar de Respuesta (`Response<T>`)
+### 📦 Standard Response Contract (`Response<T>`)
 ```json
 {
   ""status"": 200,
@@ -89,12 +89,12 @@ Backend RESTful y en tiempo real (**ASP.NET Core 10 + SQL Server + Dapper + Sign
 }
 ```
 
-### 🖼 Pipeline Multimedia & Tiempo Real
-- **Imágenes (`.webp`):** Toda imagen subida se decodifica y comprime automáticamente a `.webp` con **SkiaSharp** y se sirve bajo `/Files/*`.
-- **Chat en Vivo (SignalR):** Hub WebSocket disponible en `/hubs/chat` (autenticación vía `?access_token={jwt}`)."
+### 🖼 Media Pipeline & Real-Time
+- **Images (`.webp`):** Every uploaded image is automatically decoded and compressed to `.webp` via **SkiaSharp** and served under `/Files/*`.
+- **Live Chat (SignalR):** WebSocket hub available at `/hubs/chat` (authenticated via `?access_token={jwt}`)."
                 });
 
-                // Incluir comentarios XML de Controllers y Models
+                // Include XML comments from Controllers and Models
                 var apiXml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
                 if (File.Exists(apiXml))
                 {
@@ -106,17 +106,17 @@ Backend RESTful y en tiempo real (**ASP.NET Core 10 + SQL Server + Dapper + Sign
                     c.IncludeXmlComments(modelsXml);
                 }
 
-                // Definición de seguridad JWT Bearer
+                // JWT Bearer security definition
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description = "Autenticación JWT mediante esquema Bearer. Ejemplo: \"Bearer {token}\"",
+                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
                     Name = "Authorization",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.ApiKey,
                     Scheme = "Bearer"
                 });
 
-                // Filtros inteligentes de seguridad por endpoint y descripciones técnicas por módulo
+                // Smart per-endpoint security and module tag descriptions
                 c.OperationFilter<SecurityRequirementsOperationFilter>();
                 c.DocumentFilter<TagDescriptionsDocumentFilter>();
             });

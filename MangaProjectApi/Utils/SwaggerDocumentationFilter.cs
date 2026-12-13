@@ -8,7 +8,7 @@ using System.Linq;
 namespace MangaProjectApi.Utils
 {
     /// <summary>
-    /// Ajusta los requisitos de seguridad (candados JWT), etiquetas de acceso y respuestas HTTP estándar en OpenAPI.
+    /// Adjusts OpenAPI security requirements (JWT lock icons), access badges, and standard HTTP responses per endpoint.
     /// </summary>
     public class SecurityRequirementsOperationFilter : IOperationFilter
     {
@@ -29,7 +29,7 @@ namespace MangaProjectApi.Utils
                 || adminOnly);
 
             string accessBadge = allowAnonymous
-                ? "[Público]"
+                ? "[Public]"
                 : adminOnly
                     ? "[Admin / Scan]"
                     : "[JWT]";
@@ -65,14 +65,14 @@ namespace MangaProjectApi.Utils
 
                 operation.Responses.TryAdd("401", new OpenApiResponse
                 {
-                    Description = "No autorizado — Token JWT ausente, inválido o expirado."
+                    Description = "Unauthorized — Missing, invalid, or expired JWT token."
                 });
 
                 if (adminOnly)
                 {
                     operation.Responses.TryAdd("403", new OpenApiResponse
                     {
-                        Description = "Prohibido — El rol del usuario autenticado no tiene permisos suficientes."
+                        Description = "Forbidden — Authenticated user role does not have sufficient permissions."
                     });
                 }
             }
@@ -83,11 +83,11 @@ namespace MangaProjectApi.Utils
 
             operation.Responses.TryAdd("400", new OpenApiResponse
             {
-                Description = "Solicitud inválida — Error de validación en parámetros, modelo o reglas de negocio."
+                Description = "Bad Request — Validation error in parameters, payload model, or business rules."
             });
             operation.Responses.TryAdd("500", new OpenApiResponse
             {
-                Description = "Error interno del servidor — Registrado automáticamente en la bitácora (NLog / Sentry)."
+                Description = "Internal Server Error — Automatically logged to NLog / Sentry."
             });
         }
 
@@ -99,7 +99,7 @@ namespace MangaProjectApi.Utils
     }
 
     /// <summary>
-    /// Agrega descripciones técnicas detalladas a cada grupo (Tag) de controladores en Swagger.
+    /// Adds detailed technical descriptions to each controller group (Tag) in Swagger.
     /// </summary>
     public class TagDescriptionsDocumentFilter : IDocumentFilter
     {
@@ -110,87 +110,87 @@ namespace MangaProjectApi.Utils
                 new OpenApiTag
                 {
                     Name = "Users",
-                    Description = "Autenticación JWT, registro, perfil de usuario, cambio/recuperación de contraseña vía SMTP y asignación de roles."
+                    Description = "JWT authentication, registration, user profile, SMTP password change/recovery, and role assignment."
                 },
                 new OpenApiTag
                 {
                     Name = "Roles",
-                    Description = "CRUD de roles del sistema (`CLIENTE`, `ADMIN`, `SCAN` y personalizados) con protección contra eliminación de roles por defecto."
+                    Description = "System roles CRUD (`CLIENTE`, `ADMIN`, `SCAN`, and custom roles) with protection against deleting default roles."
                 },
                 new OpenApiTag
                 {
                     Name = "Mangas",
-                    Description = "Catálogo principal, filtros avanzados (género, demografía, tipo, estado), detalle de obra y CRUD con portadas convertidas automáticamente a `.webp`."
+                    Description = "Main catalog, advanced filtering (genre, demographic, type, status), series details, and CRUD with automatic `.webp` cover optimization."
                 },
                 new OpenApiTag
                 {
                     Name = "MangaChapters",
-                    Description = "Gestión de capítulos, subida masiva de páginas optimizadas a `.webp`, lectura secuencial e historial de progreso (`UserReadChapters`)."
+                    Description = "Chapter management, bulk page uploads optimized to `.webp`, sequential reading, and reading progress tracking (`UserReadChapters`)."
                 },
                 new OpenApiTag
                 {
                     Name = "Genres",
-                    Description = "Administración de géneros de manga y sus imágenes representativas en `.webp`."
+                    Description = "Manga genre management and `.webp` category artwork."
                 },
                 new OpenApiTag
                 {
                     Name = "Demographics",
-                    Description = "Gestión de demografías (Shounen, Seinen, Shoujo, Josei) y sus recursos gráficos."
+                    Description = "Demographic classifications (Shounen, Seinen, Shoujo, Josei) and associated media assets."
                 },
                 new OpenApiTag
                 {
                     Name = "MangasType",
-                    Description = "Clasificación de formato de obra (Manga, Manhwa, Manhua) e íconos asociados."
+                    Description = "Publication format classification (Manga, Manhwa, Manhua) and icons."
                 },
                 new OpenApiTag
                 {
                     Name = "MangaGenres",
-                    Description = "Asociación relacional muchos-a-muchos entre mangas y géneros."
+                    Description = "Many-to-many relational mapping between mangas and genres."
                 },
                 new OpenApiTag
                 {
                     Name = "ScansGroups",
-                    Description = "Directorio y administración de grupos de scanlation registrados en la plataforma."
+                    Description = "Directory and administration of registered scanlation groups."
                 },
                 new OpenApiTag
                 {
                     Name = "ScanGroupApplications",
-                    Description = "Flujo de postulación para convertirse en Scan Group: envío de solicitud (`Apply`), consulta de estado (`MyApplication`) y revisión atómica (`ReviewApplication`)."
+                    Description = "Scan Group application workflow: submit application (`Apply`), check status (`MyApplication`), and atomic review (`ReviewApplication`)."
                 },
                 new OpenApiTag
                 {
                     Name = "UserMangaLists",
-                    Description = "Lista personal de lectura (*Your List*): guardar obras, actualizar estado de lectura y eliminarlas."
+                    Description = "Personal reading list (*Your List*): bookmark titles, update reading status, and remove entries."
                 },
                 new OpenApiTag
                 {
                     Name = "Forum",
-                    Description = "Foro comunitario: creación de hilos, comentarios, conteo de vistas y reacciones."
+                    Description = "Community forum: thread creation, comments, view counters, and reactions."
                 },
                 new OpenApiTag
                 {
                     Name = "ChapterComments",
-                    Description = "Comentarios de lectores por capítulo con moderación."
+                    Description = "Reader comments per chapter with moderation support."
                 },
                 new OpenApiTag
                 {
                     Name = "ChapterReports",
-                    Description = "Sistema de reportes de errores o páginas rotas en capítulos y panel de revisión para Scan/Admin."
+                    Description = "Chapter issue/broken-page reporting system and review panel for Scan/Admin."
                 },
                 new OpenApiTag
                 {
                     Name = "Notices",
-                    Description = "Gestión de noticias y anuncios destacados en la portada."
+                    Description = "Featured homepage announcements and news management."
                 },
                 new OpenApiTag
                 {
                     Name = "AuditLogs",
-                    Description = "Bitácora de auditoría administrativa con trazabilidad de acciones críticas."
+                    Description = "Administrative audit log with traceability for critical system actions."
                 },
                 new OpenApiTag
                 {
                     Name = "Sitemap",
-                    Description = "Generación dinámica de `/sitemap.xml` para indexación SEO (mangas, capítulos, noticias y foro)."
+                    Description = "Dynamic `/sitemap.xml` generation for search engine indexing (mangas, chapters, news, and forum)."
                 }
             };
         }
