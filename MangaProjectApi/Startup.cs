@@ -11,7 +11,10 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Extensions.FileProviders;
 using MangaProjectApi.CustomMiddleware;
+using MangaProjectApi.Utils;
 using Microsoft.OpenApi.Models;
+using Swashbuckle.AspNetCore.SwaggerUI;
+using System.Reflection;
 
 namespace MangaProjectApi
 {
@@ -57,32 +60,65 @@ namespace MangaProjectApi
             // 
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "MangaProjectApi", Version = "v1" });
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "MangaProjectApi · OurMangaSite",
+                    Version = "v1",
+                    Description = @"
+Backend RESTful y en tiempo real (**ASP.NET Core 10 + SQL Server + Dapper + SignalR**) para la plataforma **OurMangaSite**.
 
-                // Configuración para el botón Authorize con JWT
+### 🔐 Autenticación JWT
+1. Inicia sesión en `POST /Users/Login` y copia el campo `token` de la respuesta.
+2. Haz clic en el botón **Authorize** e ingresa: `Bearer {tu_token}` *(la sesión se conserva al recargar)*.
+3. Los endpoints marcados con **`[Público]`** no requieren token; **`[JWT]`** requieren usuario autenticado; **`[Admin / Scan]`** requieren rol elevado.
+
+### 👥 Roles del Sistema (`RolesEnum`)
+| `RoleId` | Nombre | Alcance |
+|---|---|---|
+| `1` | `CLIENTE` | Lectura de catálogo, listas personales (`Your List`), comentarios, foro y postulación a Scan Group. |
+| `2` | `ADMIN` | Administración total: roles, aprobación de Scan Groups, reportes, noticias y auditoría. |
+| `3` | `SCAN` | Gestión de obras, subida masiva de capítulos y revisión de reportes de sus capítulos. |
+
+### 📦 Contrato Estándar de Respuesta (`Response<T>`)
+```json
+{
+  ""status"": 200,
+  ""error"": false,
+  ""errorDescription"": """",
+  ""items"": [ { ""..."": ""..."" } ]
+}
+```
+
+### 🖼 Pipeline Multimedia & Tiempo Real
+- **Imágenes (`.webp`):** Toda imagen subida se decodifica y comprime automáticamente a `.webp` con **SkiaSharp** y se sirve bajo `/Files/*`.
+- **Chat en Vivo (SignalR):** Hub WebSocket disponible en `/hubs/chat` (autenticación vía `?access_token={jwt}`)."
+                });
+
+                // Incluir comentarios XML de Controllers y Models
+                var apiXml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+                if (File.Exists(apiXml))
+                {
+                    c.IncludeXmlComments(apiXml, includeControllerXmlComments: true);
+                }
+                var modelsXml = Path.Combine(AppContext.BaseDirectory, "Models.xml");
+                if (File.Exists(modelsXml))
+                {
+                    c.IncludeXmlComments(modelsXml);
+                }
+
+                // Definición de seguridad JWT Bearer
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Description = "Autenticación JWT mediante esquema Bearer. Ejemplo: \"Bearer {token}\"",
                     Name = "Authorization",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.ApiKey,
                     Scheme = "Bearer"
                 });
 
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                        },
-                        new string[] {}
-                    }
-                });
+                // Filtros inteligentes de seguridad por endpoint y descripciones técnicas por módulo
+                c.OperationFilter<SecurityRequirementsOperationFilter>();
+                c.DocumentFilter<TagDescriptionsDocumentFilter>();
             });
             services.AddResponseCompression(options =>
             {
@@ -137,6 +173,7 @@ namespace MangaProjectApi
                 ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
                                    Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
             });
+            app.UseStaticFiles();
             app.UseStaticFiles(new StaticFileOptions()
             {
 
@@ -151,7 +188,18 @@ namespace MangaProjectApi
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseSwagger();
-            app.UseSwaggerUI();
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "OurMangaSite API v1");
+                c.DocumentTitle = "OurMangaSite API · Technical Reference";
+                c.InjectStylesheet("/swagger-ui/custom.css");
+                c.DocExpansion(DocExpansion.None);
+                c.DefaultModelsExpandDepth(0);
+                c.EnableFilter();
+                c.DisplayRequestDuration();
+                c.EnableDeepLinking();
+                c.ConfigObject.AdditionalItems["persistAuthorization"] = true;
+            });
             app.UseDeveloperExceptionPage();
             app.UseResponseCompression();
             app.UseExceptionHandler(exceptionHandlerApp => exceptionHandlerApp.Run(async (context) =>
