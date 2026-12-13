@@ -1,13 +1,13 @@
 # 📚 MangaProjectApi
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Stored%20Procedures-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
 ![Dapper](https://img.shields.io/badge/ORM-Dapper-007ACC?style=for-the-badge)
 ![SignalR](https://img.shields.io/badge/Real--Time-SignalR-10B981?style=for-the-badge)
 ![WebP](https://img.shields.io/badge/Images-SkiaSharp%20WebP-4285F4?style=for-the-badge)
 
-**MangaProjectApi** is the RESTful and real-time (WebSockets) backend built with **ASP.NET Core 8** for the manga reading, community, and scanlation management platform **OurMangaSite**. It provides full catalog management, automatic `.webp` chapter and asset image optimization, JWT authentication with role-based access control, Scan Group application workflows, community forums, chapter comments & reports, live chat, and audit logging.
+**MangaProjectApi** is the RESTful and real-time (WebSockets) backend built with **ASP.NET Core 10** for the manga reading, community, and scanlation management platform **OurMangaSite**. It provides full catalog management, automatic `.webp` chapter and asset image optimization, JWT authentication with role-based access control, Scan Group application workflows, community forums, chapter comments & reports, live chat, and audit logging.
 
 ---
 
@@ -48,7 +48,7 @@
 
 | Layer | Technology |
 |---|---|
-| **Framework** | .NET 8 (ASP.NET Core Web API) |
+| **Framework** | .NET 10 (ASP.NET Core Web API) |
 | **Database** | Microsoft SQL Server (Tables & Stored Procedures) |
 | **Data Access** | Dapper (`2.1.35`) + `System.Data.SqlClient` |
 | **Authentication** | JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer`) + `BCrypt.Net` |
@@ -96,7 +96,7 @@ MangaProjectApi/
 
 ## 📋 Prerequisites
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - **Microsoft SQL Server** (LocalDB, Express, or Developer Edition)
 - **Visual Studio 2022** (optional) or **VS Code** / terminal CLI
 
