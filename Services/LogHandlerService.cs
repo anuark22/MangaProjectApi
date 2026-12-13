@@ -37,7 +37,8 @@ namespace Services
             StringBuilder errorTrace = new StringBuilder();
             errorTrace.AppendLine('\n' + "=============================================Start====================================================");
             errorTrace.AppendLine("MemberName - " + memberName);
-            errorTrace.AppendLine("Action - " + objStackFrame.GetMethod().Name + ", Controller - " + objStackFrame.GetMethod().DeclaringType.Name);
+            var method = objStackFrame.GetMethod();
+            errorTrace.AppendLine("Action - " + (method?.Name ?? "Unknown") + ", Controller - " + (method?.DeclaringType?.Name ?? "Unknown"));
             errorTrace.AppendLine("Date and Time - " + DateTime.Now.ToString());
             errorTrace.AppendLine("Exception - " + ex.Message.ToString());
             errorTrace.AppendLine("==============================================End====================================================");
@@ -84,7 +85,8 @@ namespace Services
             StringBuilder errorTrace = new StringBuilder();
             errorTrace.AppendLine(Environment.NewLine + "============================================= Start ====================================================");
             errorTrace.AppendLine("MemberName - " + memberName);
-            errorTrace.AppendLine("Action - " + objStackFrame.GetMethod().Name + ", Controller - " + objStackFrame.GetMethod().DeclaringType.Name);
+            var method = objStackFrame.GetMethod();
+            errorTrace.AppendLine("Action - " + (method?.Name ?? "Unknown") + ", Controller - " + (method?.DeclaringType?.Name ?? "Unknown"));
             errorTrace.AppendLine("Date and Time - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"));
             errorTrace.AppendLine("Exception - " + ex.Message);
             errorTrace.AppendLine("StackTrace - " + ex.StackTrace);

@@ -19,5 +19,5 @@ CREATE TABLE [dbo].[Mangas]
     [IsFeatured] BIT NOT NULL DEFAULT 0, 
     [ViewCount] BIGINT NOT NULL DEFAULT 0, 
     CONSTRAINT [FK_Mangas_Users] FOREIGN KEY ([RegisteredBy]) REFERENCES [Users]([UserId]), 
-    CONSTRAINT [FK_Mangas_MangaType] FOREIGN KEY ([MangaTypeId]) REFERENCES [Mangastype]([MangaTypeId])
+    CONSTRAINT [FK_Mangas_MangaType] FOREIGN KEY ([MangaTypeId]) REFERENCES [MangasType]([MangaTypeId])
 )

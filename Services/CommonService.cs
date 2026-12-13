@@ -24,7 +24,7 @@ namespace Services
             return builder.ConnectionString;
         }
         protected SqlConnection connection => new SqlConnection(BuildConnectionString());
-        public List<TReturn> Query<T1, T2, T3, TReturn>(string sql, Func<T1, T2, T3, TReturn> map, object param = null, IDbTransaction transaction = null, bool buffered = true, string splitOn = "id", int? commandTimeout = null, CommandType? commandType = null)
+        public List<TReturn> Query<T1, T2, T3, TReturn>(string sql, Func<T1, T2, T3, TReturn> map, object? param = null, IDbTransaction? transaction = null, bool buffered = true, string splitOn = "id", int? commandTimeout = null, CommandType? commandType = null)
         {
             using (var connection = new SqlConnection(BuildConnectionString()))
             {
@@ -40,25 +40,25 @@ namespace Services
         {
             return connection.Query<T>(query).ToList();
         }
-        public ICollection<T> Query<T>(string v, object param, CommandType commandType)
+        public ICollection<T> Query<T>(string v, object? param, CommandType commandType)
         {
             return connection.Query<T>(v, param, commandType: commandType).ToList();
         }
-        public ICollection<T> Query<T>(string v, object param)
+        public ICollection<T> Query<T>(string v, object? param)
         {
             return connection.Query<T>(v, param).ToList();
         }
-        public async Task<List<T>> QueryAsync<T>(string v, object param)
+        public async Task<List<T>> QueryAsync<T>(string v, object? param)
         {
             var result = await connection.QueryAsync<T>(v, param);
             return result.ToList();
         }
-        public async Task<List<T>> QueryAsync<T>(string v, object param, CommandType commandType)
+        public async Task<List<T>> QueryAsync<T>(string v, object? param, CommandType commandType)
         {
             var result = await connection.QueryAsync<T>(v, param, commandType: commandType);
             return result.ToList();
         }
-        public async Task<List<T>> QueryAsync<T, P, Q, X, Y, Z>(string sql, Func<T, P, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public async Task<List<T>> QueryAsync<T, P, Q, X, Y, Z>(string sql, Func<T, P, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             var result = await connection.QueryAsync<T, P, Q, X, Y, Z, T>(
                 sql,
@@ -71,7 +71,7 @@ namespace Services
                 commandType: commandType);
             return result.ToList();
         }
-        public async Task<List<T>> QueryAsync<T, Q, X, Y, Z>(string sql, Func<T, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public async Task<List<T>> QueryAsync<T, Q, X, Y, Z>(string sql, Func<T, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             var result = await connection.QueryAsync<T, Q, X, Y, Z, T>(
                 sql,
@@ -84,7 +84,7 @@ namespace Services
                 commandType: commandType);
             return result.ToList();
         }
-        public async Task<List<T>> QueryAsync<T, Q, X, Y>(string sql, Func<T, Q, X, Y, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public async Task<List<T>> QueryAsync<T, Q, X, Y>(string sql, Func<T, Q, X, Y, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             var result = await connection.QueryAsync<T, Q, X, Y, T>(
                 sql,
@@ -102,7 +102,7 @@ namespace Services
             return connection.Query<T>(v, splitOn).ToList();
 
         }
-        public ICollection<T> Query<T, Q>(string sql, Func<T, Q, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public ICollection<T> Query<T, Q>(string sql, Func<T, Q, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             return connection.Query<T, Q, T>(
                 sql,
@@ -114,7 +114,7 @@ namespace Services
                 commandTimeout: commandTimeout,
                 commandType: commandType).ToList();
         }
-        public ICollection<T> Query<T, Q, Z>(string sql, Func<T, Q, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public ICollection<T> Query<T, Q, Z>(string sql, Func<T, Q, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             return connection.Query<T, Q, Z, T>(
                 sql,
@@ -126,7 +126,7 @@ namespace Services
                 commandTimeout: commandTimeout,
                 commandType: commandType).ToList();
         }
-        public ICollection<T> Query<T, Q, Y, Z>(string sql, Func<T, Q, Y, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public ICollection<T> Query<T, Q, Y, Z>(string sql, Func<T, Q, Y, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             return connection.Query<T, Q, Y, Z, T>(
                 sql,
@@ -138,7 +138,7 @@ namespace Services
                 commandTimeout: commandTimeout,
                 commandType: commandType).ToList();
         }
-        public ICollection<T> Query<T, Q, X, Y, Z>(string sql, Func<T, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public ICollection<T> Query<T, Q, X, Y, Z>(string sql, Func<T, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             return connection.Query<T, Q, X, Y, Z, T>(
                 sql,
@@ -150,7 +150,7 @@ namespace Services
                 commandTimeout: commandTimeout,
                 commandType: commandType).ToList();
         }
-        public ICollection<T> Query<T, P, Q, X, Y, Z>(string sql, Func<T, P, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object param = null, IDbTransaction transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
+        public ICollection<T> Query<T, P, Q, X, Y, Z>(string sql, Func<T, P, Q, X, Y, Z, T> mapFunc, string splitOn = "id", object? param = null, IDbTransaction? transaction = null, bool buffered = true, int? commandTimeout = null, CommandType? commandType = null)
         {
             return connection.Query<T, P, Q, X, Y, Z, T>(
                 sql,
@@ -182,7 +182,7 @@ namespace Services
             throw new InvalidOperationException("Unreachable code."); // Este punto nunca debería alcanzarse.
         }
 
-        public T QueryFirstOrDefault<T>(string query, object parameters = null)
+        public T? QueryFirstOrDefault<T>(string query, object? parameters = null)
         {
             return connection.QueryFirstOrDefault<T>(query, parameters);
         }

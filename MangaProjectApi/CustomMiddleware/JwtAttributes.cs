@@ -25,7 +25,7 @@ namespace MangaProjectApi.CustomMiddleware
                 return;
 
             // authorization
-            var userInfo = (UsersDTO)context.HttpContext.Items["Client"];
+            var userInfo = context.HttpContext.Items["Client"] as UsersDTO;
             var adminOnly = context.ActionDescriptor.EndpointMetadata.OfType<AdminOnlyAttribute>().Any();
             if (userInfo == null)
             {

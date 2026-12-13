@@ -35,10 +35,10 @@ namespace Services
 
             var claims = new[]
             {
-                new Claim("sub", user.UserId.ToString()),
-                new Claim("unique_name", user.Username),
-                new Claim("email", user.Email ?? ""),
-                new Claim("role", user.RoleId.ToString())
+                new Claim("sub", user.UserId.ToString() ?? string.Empty),
+                new Claim("unique_name", user.Username ?? string.Empty),
+                new Claim("email", user.Email ?? string.Empty),
+                new Claim("role", user.RoleId.ToString() ?? string.Empty)
             };
 
             var token = new JwtSecurityToken(
@@ -129,7 +129,7 @@ namespace Services
             }
         }
 
-        public Users Authenticate(Users userLogin)
+        public Users? Authenticate(Users userLogin)
         {
             return null;
         }
