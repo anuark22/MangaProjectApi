@@ -13,6 +13,7 @@ using Microsoft.Extensions.FileProviders;
 using MangaProjectApi.CustomMiddleware;
 using MangaProjectApi.Utils;
 using Microsoft.OpenApi.Models;
+using Scalar.AspNetCore;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using System.Reflection;
 
@@ -228,6 +229,13 @@ RESTful and real-time backend (**ASP.NET Core 10 + SQL Server + Dapper + SignalR
                 endpoints.MapControllers();
                 endpoints.MapRazorPages();
                 endpoints.MapHub<MangaProjectApi.Hubs.LiveChatHub>("/hubs/chat");
+                endpoints.MapScalarApiReference(options =>
+                {
+                    options.WithTitle("OurMangaSite API · Scalar Reference")
+                           .WithTheme(ScalarTheme.DeepSpace)
+                           .WithDefaultHttpClient(ScalarTarget.JavaScript, ScalarClient.Fetch)
+                           .WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json");
+                });
             });
         }
     }

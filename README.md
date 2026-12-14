@@ -54,7 +54,7 @@
 | **Authentication** | JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer`) + `BCrypt.Net` |
 | **Image Processing** | `SkiaSharp` (native `.webp` encoding and compression) |
 | **Real-Time** | ASP.NET Core SignalR (`/hubs/chat`) |
-| **Serialization & Docs** | `Newtonsoft.Json` + Swagger / OpenAPI (`Swashbuckle.AspNetCore`) |
+| **Serialization & Docs** | `Newtonsoft.Json` + OpenAPI (`Swashbuckle.AspNetCore` & `Scalar.AspNetCore`) |
 | **Observability** | `NLog` + `Sentry.AspNetCore` |
 | **HTTP Compression** | Brotli Response Compression |
 
@@ -168,8 +168,9 @@ dotnet build
 dotnet run --project MangaProjectApi/MangaProjectApi.csproj
 ```
 
-Once running, interactive **Swagger** documentation is available at:
-- `https://localhost:44311/swagger` (or the port configured in `Properties/launchSettings.json`).
+Once running, interactive API documentation is available at:
+- **Scalar UI (Modern Reference):** `https://localhost:44311/scalar/v1`
+- **Swagger UI (Custom Dark Theme):** `https://localhost:44311/swagger` *(or the port configured in `Properties/launchSettings.json`)*
 
 ---
 
